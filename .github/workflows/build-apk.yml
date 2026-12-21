@@ -1,0 +1,40 @@
+name: Build Student With SM APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - run: npm install
+      - run: |
+          npx cap init "Student With SM" "com.studentwithsm.tracker" --web-dir=www
+          npx cap add android
+          npx cap copy android
+      - run: |
+          python3 -c '
+          import re
+          p = "android/app/src/main/res/values/strings.xml"
+          s = open(p, encoding="utf-8").read()
+          s = re.sub(r"<string name=\"app_name\">.*?</string>", "<string name=\"app_name\">Student With SM</string>", s)
+          open(p, "w", encoding="utf-8").write(s)
+          '
+      - run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Student-With-SM-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
