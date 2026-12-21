@@ -1,0 +1,66 @@
+// Practicals
+      const pracGrid = document.getElementById("pracGrid");
+      pracGrid.innerHTML = state.practicals.map((p, idx) => 
+        <div class="paper-box row" style="justify-content:space-between;">
+          <span>P-${p.id}</span>
+          <input type="checkbox" class="chk" ${p.done ? "checked" : ""} onchange="state.practicals[${idx}].done=this.checked;saveState();" />
+        </div>
+      ).join("");
+
+      // Modules list
+      document.getElementById("modList").innerHTML = state.modules.map(m => 
+        <div class="list-item">
+          <div><strong>${m.subject}</strong> — ${m.no}</div>
+          <div class="row">
+            <span class="badge">${m.marks}%</span>
+            <button class="small danger" onclick="state.modules=state.modules.filter(x=>x.id!==${m.id});saveState();">X</button>
+          </div>
+        </div>
+      ).join("");
+
+      // Logs list
+      document.getElementById("logList").innerHTML = state.logs.map(l => 
+        <div class="list-item">
+          <div><strong>${l.date}</strong> • ${l.subject} • <strong>${l.hours}h</strong><div class="muted">${l.note || ""}</div></div>
+          <button class="small danger" onclick="state.logs=state.logs.filter(x=>x.id!==${l.id});saveState();">X</button>
+        </div>
+      ).join("");
+
+      // Tasks list
+      document.getElementById("taskList").innerHTML = state.tasks.map(tk => 
+        <div class="list-item">
+          <div class="row">
+            <input type="checkbox" class="chk" ${tk.done ? "checked" : ""} onchange="tk.done=this.checked;saveState();" />
+            <div><strong>${tk.date}</strong> • ${tk.subject} — ${tk.title}</div>
+          </div>
+          <button class="small danger" onclick="state.tasks=state.tasks.filter(x=>x.id!==${tk.id});saveState();">X</button>
+        </div>
+      ).join("");
+
+      // Gifts
+      const giftGrid = document.getElementById("giftGrid");
+      const tierCards = GIFT_TIERS.map(tier => {
+        const isUn = unlockedGifts.some(g => g.title.includes(${tier.pct}%));
+        return <div class="gift ${isUn ? "unlocked" : ""}">
+          <div><strong>${tier.power} ${tier.name}</strong></div>
+          <div class="muted">${tier.pct}% Milestone</div>
+          <div class="badge" style="margin-top:6px;">${isUn ? "UNLOCKED" : "LOCKED"}</div>
+        </div>;
+      }).join("");
+      const extra15 = state.claimed15hDays.map(d => <div class="gift unlocked">
+        <div><strong>⚡ 15h+ Master Gift</strong></div>
+        <div class="muted">${d}</div>
+        <div class="badge" style="margin-top:6px;">UNLOCKED</div>
+      </div>).join("");
+      giftGrid.innerHTML = tierCards + extra15;
+
+      renderCharts();
+    }
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("logDate").value = todayStr;
+    document.getElementById("taskDate").value = todayStr;
+    renderAll();
+  </script>
+</body>
+</html>
